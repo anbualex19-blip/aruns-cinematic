@@ -874,26 +874,59 @@ footer p { color: #777; margin: 6px 0 0; font-size: 13px; }
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-document.getElementById("bookingForm").addEventListener("submit", function(e) {
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzT1pyrL3iHaB02G3g-Qx4wOE2CUDQRj65-V18oT3zbpc6guGotjpCmOL27yLI7A4VwpQ/exec";
+
+document.getElementById("bookingForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
+  const submitBtn = this.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.innerText = "Saving...";
+
+  const bookingData = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    date: document.getElementById("date").value,
+    service: document.getElementById("service").value,
+    package: document.getElementById("package").value,
+    location: document.getElementById("location").value,
+    message: document.getElementById("message").value
+  };
+
+  // 1. Send to Google Sheet
+  try {
+    await fetch(GOOGLE_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bookingData)
+    });
+  } catch (err) {
+    console.error("Sheet Error:", err);
+  }
+
+  // 2. Open WhatsApp
   const message =
 `ARUN'S CINEMATIC - BOOKING REQUEST
 
-Name: ${document.getElementById("name").value}
-Phone: ${document.getElementById("phone").value}
-Event Date: ${document.getElementById("date").value}
-Service: ${document.getElementById("service").value}
-Package: ${document.getElementById("package").value}
-Location: ${document.getElementById("location").value}
+Name: ${bookingData.name}
+Phone: ${bookingData.phone}
+Event Date: ${bookingData.date}
+Service: ${bookingData.service}
+Package: ${bookingData.package}
+Location: ${bookingData.location}
 
 Requirements:
-${document.getElementById("message").value}`;
+${bookingData.message}`;
 
   window.open(
     "https://wa.me/919600610409?text=" + encodeURIComponent(message),
     "_blank"
   );
+
+  submitBtn.disabled = false;
+  submitBtn.innerText = "Book On WhatsApp";
+  this.reset();
 });
 </script>
 
